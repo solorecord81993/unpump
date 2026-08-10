@@ -1,26 +1,40 @@
-# OR Loading Bay Analytics
+# Unpump Decision Studio
 
-เว็บแดชบอร์ดสำหรับวิเคราะห์ยอดจ่ายผลิตภัณฑ์และ Utilization ของช่องจ่ายใน Loading Bay ของคลังปิโตรเลียม
+เว็บแอปสำหรับประเมินและจำลองการลด Tank Unpumpable ตั้งแต่ระดับถัง, Material, Plant จนถึงภาพรวมบริษัท โดยใช้ข้อมูลตั้งต้นจาก `tank_data.xlsx` และข้อมูลยอดจ่าย/ช่องจ่ายจาก Loading Bay Analytics
 
 ## ความสามารถหลัก
 
-- แสดง KPI ยอดจ่ายเฉลี่ยต่อวันและ Utilization
-- กรองตามคลัง กลุ่มผลิตภัณฑ์ ผลิตภัณฑ์ ปี และเดือน
-- แสดงผัง Loading Bay ตามจำนวนช่องจ่ายของแต่ละผลิตภัณฑ์
-- ปรับจำนวนช่องจ่ายและนำเข้า/ส่งออกไฟล์ตั้งค่าได้
-- อัปโหลดไฟล์ Excel Inventory Movement เพื่อปรับข้อมูลในเบราว์เซอร์
-- รองรับภาษาไทยและอังกฤษ
+- Executive dashboard เปรียบเทียบ Current baseline กับ Scenario
+- เปิด/ปิดถังใน Scenario และเห็นผลต่อ Unpumpable กับ Legal Capacity ทันที
+- คำนวณจุด LSLL รายถังจาก NPSH, suction loss, submergence, dead stock, rundown และ instrument/wave margin
+- เปรียบเทียบจำนวนปั๊มและงวงจ่ายด้วยแบบจำลองคิว Erlang-C (M/M/c)
+- สรุปผลราย Material และราย Plant
+- อัปโหลดไฟล์ `tank_data.xlsx` รูปแบบเดิมแบบ Merge/Update หรือ Replace master
+- Export ฐานข้อมูลที่ใช้งานกลับเป็น Excel
 
-## วิธีคำนวณ Utilization
+## สูตร Hydraulic หลัก
 
-`Utilization = ยอดจ่ายเฉลี่ยต่อวัน / ยอดจ่ายสูงสุดต่อวัน`
+```text
+NPSHA = (Psurface - Pvapor) / (rho × g) + (ZL - Zpump) - hf
+hf_proposed = hf_current × (Q_proposed / Q_current)^2
+```
 
-ค่าที่แสดงเป็นตัวชี้วัดเชิงเปรียบเทียบจากข้อมูลยอดจ่าย ไม่ใช่ Hydraulic Design Capacity ของ Loading Arm หรือปั๊ม
+ระดับขั้นต่ำก่อน margin ใช้ค่าที่สูงที่สุดระหว่างข้อจำกัด NPSH, minimum submergence และ dead stock จากนั้นบวก rundown กับ instrument/wave margin เพื่อหา Proposed LSLL
 
-## การจัดการข้อมูล
+หากไม่มี Strapping factor (L/mm) ระบบสามารถประมาณจาก `Capacity 100% / Full height` และจะแสดงสถานะ Estimate
 
-ไฟล์ Excel ที่เลือกจะถูกประมวลผลภายในเบราว์เซอร์และไม่ถูกส่งไปยังเซิร์ฟเวอร์ การแก้ข้อมูลหรือการตั้งค่าภายในหน้าเว็บจะไม่คงอยู่หลังรีเฟรช เว้นแต่ส่งออกไฟล์ตั้งค่าไว้แล้วนำกลับเข้ามาใหม่
+## ข้อมูลและความเป็นส่วนตัว
+
+ไฟล์ Excel ที่อัปโหลดและ Scenario ถูกประมวลผลและเก็บใน `localStorage` ของเบราว์เซอร์เท่านั้น ไม่มีการส่งข้อมูลไปยัง backend ดังนั้นฐานข้อมูลที่แก้ไขจะเป็นรายอุปกรณ์/รายเบราว์เซอร์ ผู้ใช้ควร Export ไฟล์ไว้เมื่อต้องการสำรองหรือส่งต่อ
+
+การ Merge ใช้ `Plant + Sloc. + Material` เป็น key และยังคงเก็บแถวซ้ำเป็นคนละรายการเพื่อไม่ให้ข้อมูลต้นทางสูญหาย
+
+## การทดสอบ
+
+```bash
+node --test tests/core.test.mjs
+```
 
 ## Deployment
 
-เว็บนี้เป็น Static HTML และ deploy บน Vercel จาก branch `main`
+Static web app deploy บน Vercel จาก branch `main`
