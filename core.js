@@ -20,7 +20,55 @@ export const baselineTankUnpumpable = tank => {
   return Math.max(0, number(tank.unpumpableQuantity) - number(tank.deadStock));
 };
 
+export function getTankTypeProfile(tank) {
+  const type = String(tank?.tankType || 'FIX CONE ROOF').trim().toUpperCase();
+  const floatingSuction = type.includes('FLOATING SUCTION');
+  const internalFloatingRoof = type.includes('INTERNAL FLOATING ROOF');
+  const externalFloatingRoof = type.includes('EXTERNAL FLOATING ROOF');
+  const floatingRoof = internalFloatingRoof || externalFloatingRoof;
+  const sphere = type.includes('SPHERE');
+  const underground = type.includes('UNDERGRAOUND') || type.includes('UNDERGROUND');
+  const horizontal = type.includes('HORIZONTAL') || underground;
+  const requiresStrapping = sphere || horizontal;
+
+  let kind = 'vertical';
+  if (sphere) kind = 'sphere';
+  else if (underground) kind = 'underground';
+  else if (horizontal) kind = 'horizontal';
+
+  let note = 'ZL คือระดับผิวน้ำมัน และ Zpump คือระดับศูนย์กลางใบพัดปั๊ม โดยวัดจาก Datum เดียวกัน';
+  if (sphere) note = 'ถังทรงกลมต้องใช้ L/mm จาก Strapping table และความดันใน vapor space แบบ absolute ที่สภาวะออกแบบ';
+  else if (horizontal) note = underground
+    ? 'ถังใต้ดินอาจมีปั๊มอยู่สูงกว่าผิวน้ำมัน ค่า ZL − Zpump จึงอาจติดลบ และต้องใช้ Strapping table'
+    : 'ถังนอนมี L/mm ไม่คงที่ ต้องใช้ค่าจาก Strapping table ใกล้ LSLL';
+  else if (floatingRoof && floatingSuction) note = 'ใช้ระดับจำกัดทางกลที่สูงที่สุดระหว่าง Roof landing และตำแหน่งต่ำสุดที่ Floating suction เดินได้';
+  else if (floatingRoof) note = 'ระดับเดินเครื่องขั้นต่ำต้องไม่ต่ำกว่าข้อจำกัดของ Floating roof ที่หน่วยงานอนุมัติ';
+  else if (floatingSuction) note = 'ปากท่อดูดเคลื่อนตามระดับน้ำมัน ให้ใช้ตำแหน่งต่ำสุดที่ชุด Floating suction เดินได้จริง';
+
+  let mechanicalLabel = 'ระดับจำกัดทางกล';
+  if (floatingRoof && floatingSuction) mechanicalLabel = 'Roof / Floating suction limit';
+  else if (floatingRoof) mechanicalLabel = 'Floating roof minimum';
+  else if (floatingSuction) mechanicalLabel = 'Floating suction minimum';
+
+  return {
+    type,
+    kind,
+    floatingSuction,
+    floatingRoof,
+    internalFloatingRoof,
+    externalFloatingRoof,
+    sphere,
+    underground,
+    horizontal,
+    requiresStrapping,
+    mechanicalRequired: floatingRoof || floatingSuction,
+    mechanicalLabel,
+    note
+  };
+}
+
 export function calculateHydraulic(tank, input = {}) {
+  const profile = getTankTypeProfile(tank);
   const required = [
     ['currentFlow', 'Flow ปัจจุบัน'],
     ['proposedFlow', 'Flow ที่เสนอ'],
@@ -37,6 +85,7 @@ export function calculateHydraulic(tank, input = {}) {
     ['shutdownTime', 'Shutdown time'],
     ['instrumentMargin', 'Instrument margin']
   ];
+  if (profile.mechanicalRequired) required.push(['mechanicalLimit', profile.mechanicalLabel]);
 
   const missing = required
     .filter(([key]) => input[key] === '' || input[key] === null || input[key] === undefined || !Number.isFinite(Number(input[key])))
@@ -47,11 +96,11 @@ export function calculateHydraulic(tank, input = {}) {
   const capacity = number(tank?.capacity100);
   let litersPerMm = calibration;
   let calibrationMode = 'strapping';
-  if (!(litersPerMm > 0) && fullHeight > 0 && capacity > 0) {
+  if (!(litersPerMm > 0) && !profile.requiresStrapping && fullHeight > 0 && capacity > 0) {
     litersPerMm = capacity / (fullHeight * 1000);
     calibrationMode = 'estimate';
   }
-  if (!(litersPerMm > 0)) missing.push('Strapping factor หรือ Full height');
+  if (!(litersPerMm > 0)) missing.push(profile.requiresStrapping ? 'L/mm จาก Strapping table ใกล้ LSLL' : 'L/mm หรือความสูงใช้งานของถัง');
 
   if (missing.length) return { complete: false, missing: [...new Set(missing)] };
 
@@ -69,11 +118,13 @@ export function calculateHydraulic(tank, input = {}) {
   const submergenceLimit = number(input.nozzleTop) + number(input.minSubmergence);
   const deadstockLimit = number(input.deadstockLevel);
 
-  const constraints = [
+  const constraintSet = [
     { key: 'hydraulic', label: 'NPSH', value: hydraulicLimit },
-    { key: 'submergence', label: 'Minimum submergence', value: submergenceLimit },
+    { key: 'submergence', label: profile.floatingSuction ? 'Floating suction cover' : 'ระดับคลุมปากท่อดูด', value: submergenceLimit },
     { key: 'deadstock', label: 'Dead stock', value: deadstockLimit }
-  ].sort((a, b) => b.value - a.value);
+  ];
+  if (profile.mechanicalRequired) constraintSet.push({ key: 'mechanical', label: profile.mechanicalLabel, value: number(input.mechanicalLimit) });
+  const constraints = [...constraintSet].sort((a, b) => b.value - a.value);
 
   const coreMinimumLevel = constraints[0].value;
   const rundownLiters = proposedFlow * (number(input.shutdownTime) / 3600) * 1000;
@@ -108,7 +159,9 @@ export function calculateHydraulic(tank, input = {}) {
     requiredNpsha,
     npshSurplus: npshaAtFinal - requiredNpsha,
     litersPerMm,
-    calibrationMode
+    calibrationMode,
+    constraints: constraintSet,
+    profile
   };
 }
 

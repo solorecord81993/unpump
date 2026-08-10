@@ -7,6 +7,7 @@
 - Executive dashboard เปรียบเทียบ Current baseline กับ Scenario
 - เปิด/ปิดถังใน Scenario และเห็นผลต่อ Unpumpable กับ Legal Capacity ทันที
 - คำนวณจุด LSLL รายถังจาก NPSH, suction loss, submergence, dead stock, rundown และ instrument/wave margin
+- แสดงภาพจุดอ้างอิง ZL, Zpump, ปากท่อดูด และข้อจำกัดทางกลตาม Tank Type ทั้ง 8 แบบในข้อมูลจริง
 - เปรียบเทียบจำนวนปั๊มและงวงจ่ายด้วยแบบจำลองคิว Erlang-C (M/M/c)
 - สรุปผลราย Material และราย Plant
 - อัปโหลดไฟล์ `tank_data.xlsx` รูปแบบเดิมแบบ Merge/Update หรือ Replace master
@@ -22,6 +23,8 @@ hf_proposed = hf_current × (Q_proposed / Q_current)^2
 ระดับขั้นต่ำก่อน margin ใช้ค่าที่สูงที่สุดระหว่างข้อจำกัด NPSH, minimum submergence และ dead stock จากนั้นบวก rundown กับ instrument/wave margin เพื่อหา Proposed LSLL
 
 หากไม่มี Strapping factor (L/mm) ระบบสามารถประมาณจาก `Capacity 100% / Full height` และจะแสดงสถานะ Estimate
+
+ถังทรงกลม ถังนอน และถังใต้ดินบังคับใช้ค่า L/mm จาก Strapping table ใกล้ LSLL เพราะปริมาตรต่อระดับไม่คงที่ ส่วนถัง Floating roof/Floating suction ต้องกรอกระดับจำกัดทางกลที่หน่วยงานอนุมัติ
 
 ## ข้อมูลและความเป็นส่วนตัว
 

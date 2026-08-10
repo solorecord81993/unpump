@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  calculateHydraulic, erlangC, simulatePumpOptions, summarizeTanks
+  calculateHydraulic, erlangC, getTankTypeProfile, simulatePumpOptions, summarizeTanks
 } from '../core.js';
 
 test('default tank dataset reproduces active baseline totals', () => {
@@ -45,4 +45,24 @@ test('pump optimizer finds the smallest pump count passing wait SLA', () => {
   assert.ok(result.recommended);
   assert.equal(result.recommended.pass, true);
   assert.equal(result.maxRemovable, 4 - result.recommended.pumps);
+});
+
+test('tank type profile applies mechanical and strapping rules', () => {
+  const floating = getTankTypeProfile({ tankType: 'INTERNAL FLOATING ROOF, FLOATING SUCTION' });
+  assert.equal(floating.mechanicalRequired, true);
+  assert.equal(floating.floatingSuction, true);
+  const sphere = getTankTypeProfile({ tankType: 'SPHERE TANK' });
+  assert.equal(sphere.requiresStrapping, true);
+  assert.equal(sphere.kind, 'sphere');
+});
+
+test('floating roof requires a mechanical minimum level', () => {
+  const result = calculateHydraulic({ tankType: 'EXTERNAL FLOATING ROOF', capacity100: 10_000_000 }, {
+    currentFlow: 300, proposedFlow: 200, currentLoss: 1, density: 750,
+    surfacePressure: 101.325, vaporPressure: 50, npshr: 3, npshMargin: 1,
+    pumpElevation: 1, nozzleTop: 1, minSubmergence: .5, deadstockLevel: 0,
+    litersPerMm: 1000, shutdownTime: 5, instrumentMargin: 100
+  });
+  assert.equal(result.complete, false);
+  assert.ok(result.missing.some(label => label.includes('Floating roof')));
 });

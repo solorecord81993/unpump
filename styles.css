@@ -188,6 +188,69 @@ tbody tr:hover td { background: #fbfdfc; }
 .result-row strong { font-size: 12px; text-align: right; }
 .assumption-card ul { margin: 14px 0 0; padding-left: 18px; color: var(--muted); font-size: 11px; line-height: 1.8; }
 
+.hydraulic-tank-bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 13px; background: #fff; }
+.hydraulic-tank-bar > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hydraulic-tank-bar h3 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tank-type-badge { flex: 0 0 auto; padding: 6px 9px; border-radius: 7px; color: #fff; background: var(--navy); font-size: 9px; font-weight: 800; letter-spacing: .03em; }
+.hydraulic-main-grid { display: grid; grid-template-columns: minmax(420px, 1fr) minmax(440px, 1.08fr); gap: 16px; align-items: start; }
+.tank-visual-panel { position: sticky; top: 100px; overflow: hidden; padding-bottom: 16px; }
+.visual-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+.visual-title > span { padding: 6px 8px; border-radius: 6px; color: #4e6b70; background: #eef4f3; font-size: 9px; }
+.tank-graphic { min-height: 390px; margin: 3px -6px 6px; border-radius: 13px; background: linear-gradient(180deg, #f7fbfa, #edf5f3); }
+.tank-graphic svg { display: block; width: 100%; height: auto; min-height: 390px; }
+.tank-graphic .tank-shell { fill: #fff; stroke: #375f66; stroke-width: 3; }
+.tank-graphic .liquid { fill: #8ed4cf; opacity: .75; }
+.tank-graphic .roof { fill: #d8e5e4; stroke: #375f66; stroke-width: 3; }
+.tank-graphic .pipe { fill: none; stroke: #375f66; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.tank-graphic .pump-body { fill: #f6b36f; stroke: #8f5828; stroke-width: 3; }
+.tank-graphic .ground { stroke: #8b9f9e; stroke-width: 3; stroke-dasharray: 9 7; }
+.tank-graphic .datum { stroke: #6e7f83; stroke-width: 2; stroke-dasharray: 5 6; }
+.tank-graphic .level-lsll { stroke: #008b80; stroke-width: 4; }
+.tank-graphic .level-current { stroke: #5e88a5; stroke-width: 2; stroke-dasharray: 6 5; }
+.tank-graphic .level-dead { stroke: #798b8f; stroke-width: 3; stroke-dasharray: 7 5; }
+.tank-graphic .level-mechanical { stroke: #8d63b5; stroke-width: 3; stroke-dasharray: 4 5; }
+.tank-graphic .measure { stroke: #ed7f32; stroke-width: 3; marker-start: url(#arrowHead); marker-end: url(#arrowHead); }
+.tank-graphic .focus-pump { filter: drop-shadow(0 0 7px #f58a36); }
+.tank-graphic .focus-suction { filter: drop-shadow(0 0 7px #007f7d); }
+.tank-graphic .focus-deadstock { stroke-width: 6; }
+.tank-graphic .focus-mechanical { stroke-width: 6; }
+.tank-graphic text { font-family: "Noto Sans Thai Variable", sans-serif; fill: #27484e; font-size: 13px; }
+.tank-graphic .label-main { font-weight: 800; }
+.tank-graphic .label-small { fill: #627b80; font-size: 11px; }
+.tank-graphic .label-teal { fill: #007f7d; font-weight: 800; }
+.tank-graphic .label-orange { fill: #c7631f; font-weight: 800; }
+.z-explainer { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+.z-explainer span, .z-explainer strong { padding: 8px 9px; border-radius: 8px; background: #eef4f3; font-size: 10px; }
+.z-explainer b { color: var(--teal); }
+.z-explainer strong { grid-column: 1 / -1; color: #9e5627; background: #fff0e3; text-align: center; }
+.graphic-note { min-height: 36px; margin: 9px 0 0; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.hydraulic-input-panel { padding: 20px; }
+.input-step { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.input-step.second { margin-top: 21px; padding-top: 17px; border-top: 1px solid var(--line); }
+.step-number { display: grid; place-items: center; flex: 0 0 28px; width: 28px; height: 28px; border-radius: 8px; color: #fff; background: var(--teal); font-size: 12px; font-weight: 800; }
+.input-step h3 { font-size: 14px; }
+.input-step p { margin: 1px 0 0; color: var(--muted); font-size: 9px; line-height: 1.3; }
+.compact-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.compact-form-grid label { display: grid; grid-template-columns: 1fr auto; gap: 4px; padding: 9px; border: 1px solid #e2ebea; border-radius: 10px; color: var(--ink); background: #fbfdfc; font-size: 10px; font-weight: 700; transition: .16s; }
+.compact-form-grid label:focus-within { border-color: var(--teal); background: #f3fbf8; box-shadow: 0 0 0 3px rgba(0,127,125,.07); }
+.compact-form-grid label > span { color: var(--muted); font-size: 8px; font-weight: 500; }
+.compact-form-grid label input, .compact-form-grid label select { grid-column: 1 / -1; padding: 8px 9px; border: 0; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #dbe6e5; }
+.compact-form-grid label.wide { grid-column: 1 / -1; }
+.advanced-fields { margin-top: 13px; border: 1px solid var(--line); border-radius: 10px; background: #f8fbfa; }
+.advanced-fields summary { padding: 11px 13px; color: var(--teal); font-size: 10px; font-weight: 800; cursor: pointer; }
+.advanced-fields .compact-form-grid { padding: 0 10px 10px; }
+#mechanicalLimitRow[hidden], #fullHeightLabel[hidden] { display: none; }
+.hydraulic-result-grid { display: grid; grid-template-columns: minmax(230px, .65fr) minmax(320px, 1fr) minmax(280px, .85fr); gap: 16px; margin-top: 16px; align-items: stretch; }
+.hydraulic-result-grid .result-hero { min-height: 100%; }
+.constraint-panel { padding: 18px; }
+.constraint-list { display: grid; gap: 7px; }
+.constraint-item { display: grid; grid-template-columns: 11px 1fr auto; align-items: center; gap: 8px; padding: 8px 9px; border-radius: 8px; background: #f3f7f6; font-size: 10px; }
+.constraint-item i { width: 8px; height: 8px; border-radius: 50%; background: #8ea1a3; }
+.constraint-item strong { font-variant-numeric: tabular-nums; }
+.constraint-item.is-control { color: #fff; background: var(--teal); }
+.constraint-item.is-control i { background: var(--lime); }
+.missing-fields { padding: 11px; border-radius: 9px; color: #795422; background: #fff5df; font-size: 10px; line-height: 1.6; }
+
 .operations-layout { display: grid; grid-template-columns: minmax(320px, .72fr) minmax(0, 1.3fr); gap: 20px; align-items: start; }
 .queue-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .data-hint { margin-top: 16px; padding: 11px 12px; border-radius: 10px; color: #356269; background: #eef6f5; font-size: 10px; line-height: 1.55; }
@@ -232,6 +295,9 @@ tbody tr:hover td { background: #fbfdfc; }
 @media (max-width: 1250px) {
   .kpi-grid { grid-template-columns: repeat(3, 1fr); }
   .recommendation-grid { grid-template-columns: repeat(2, 1fr); }
+  .hydraulic-main-grid { grid-template-columns: minmax(360px, .9fr) minmax(420px, 1.1fr); }
+  .hydraulic-result-grid { grid-template-columns: 1fr 1.4fr; }
+  .constraint-panel { grid-column: 1 / -1; }
 }
 @media (max-width: 980px) {
   :root { --sidebar: 220px; }
@@ -239,6 +305,9 @@ tbody tr:hover td { background: #fbfdfc; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-number { flex-basis: 150px; }
   .filter-bar { grid-template-columns: repeat(2, 1fr); }
+  .hydraulic-main-grid { grid-template-columns: 1fr; }
+  .tank-visual-panel { position: static; }
+  .hydraulic-result-grid { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 760px) {
   .sidebar { transform: translateX(-105%); transition: .23s ease; }
@@ -262,6 +331,15 @@ tbody tr:hover td { background: #fbfdfc; }
   .formula-strip { font-size: 11px; }
   .formula-strip i { width: 100%; margin-left: 0; }
   .chart-wrap { height: 280px; }
+  .hydraulic-tank-bar > div { display: block; }
+  .tank-type-badge { display: inline-flex; margin-bottom: 5px; }
+  .hydraulic-tank-bar h3 { font-size: 13px; }
+  .tank-graphic { min-height: 310px; }
+  .tank-graphic svg { min-height: 310px; }
+  .compact-form-grid { grid-template-columns: 1fr; }
+  .compact-form-grid label.wide { grid-column: auto; }
+  .hydraulic-result-grid { grid-template-columns: 1fr; }
+  .constraint-panel { grid-column: auto; }
 }
 @media (max-width: 430px) {
   .kpi-grid, .recommendation-grid { grid-template-columns: 1fr; }

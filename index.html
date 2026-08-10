@@ -105,47 +105,71 @@
 
         <section class="view" id="view-hydraulic" aria-labelledby="hydraulicTitle">
           <div class="section-intro">
-            <div><p class="eyebrow">NPSH &amp; LSLL</p><h2 id="hydraulicTitle">คำนวณจุด Low-Low รายถัง</h2><p>หาจุด LSLL ต่ำสุดจาก NPSH, submergence, dead stock และ rundown หลังสั่งหยุด</p></div>
+            <div><p class="eyebrow">LSLL BY TANK</p><h2 id="hydraulicTitle">หาระดับ Low-Low ที่ลดได้จริง</h2></div>
             <label class="tank-picker"><span>เลือกถัง</span><select id="hydraulicTank"></select></label>
           </div>
 
-          <div class="formula-strip"><strong>NPSH<sub>A</sub></strong><span>=</span><span>(P<sub>surface</sub> − P<sub>vapor</sub>) / ρg</span><span>+</span><span>(Z<sub>L</sub> − Z<sub>pump</sub>)</span><span>−</span><span>h<sub>f</sub></span><i>ต้อง ≥ NPSH<sub>R</sub> + Margin</i></div>
+          <div class="hydraulic-tank-bar">
+            <div><span id="tankTypeBadge" class="tank-type-badge">—</span><h3 id="hydraulicTankName">—</h3></div>
+            <span class="autosave">บันทึกอัตโนมัติ</span>
+          </div>
 
-          <div class="engineering-layout">
-            <article class="panel input-panel">
-              <div class="panel-head"><div><p class="eyebrow">ENGINEERING INPUTS</p><h3 id="hydraulicTankName">—</h3></div><span class="autosave">บันทึกอัตโนมัติ</span></div>
-              <form id="hydraulicForm" class="form-grid">
-                <h4>Flow &amp; suction loss</h4>
-                <label>Flow ปัจจุบัน <span>m³/h</span><input name="currentFlow" type="number" min="0" step="0.1" placeholder="เช่น 300"></label>
-                <label>Flow ที่เสนอ <span>m³/h</span><input name="proposedFlow" type="number" min="0" step="0.1" placeholder="เช่น 220"></label>
-                <label>h<sub>f</sub> ที่ Flow ปัจจุบัน <span>m</span><input name="currentLoss" type="number" min="0" step="0.01" placeholder="เช่น 1.20"></label>
-                <label>Full height ถัง <span>m</span><input name="fullHeight" type="number" min="0" step="0.01" placeholder="ใช้ประมาณ L/mm"></label>
-                <h4>Fluid &amp; NPSH</h4>
-                <label>ความหนาแน่น ρ <span>kg/m³</span><input name="density" type="number" min="1" step="1" value="750"></label>
-                <label>Pressure ผิวของเหลว <span>kPa abs</span><input name="surfacePressure" type="number" min="0" step="0.001" value="101.325"></label>
-                <label>Vapor pressure <span>kPa abs</span><input name="vaporPressure" type="number" min="0" step="0.01" placeholder="ตามอุณหภูมิออกแบบ"></label>
-                <label>NPSH<sub>R</sub> <span>m</span><input name="npshr" type="number" min="0" step="0.01" placeholder="จาก pump curve"></label>
-                <label>NPSH margin <span>m</span><input name="npshMargin" type="number" min="0" step="0.01" value="1"></label>
-                <label>Z<sub>pump</sub> <span>m datum</span><input name="pumpElevation" type="number" step="0.01" placeholder="Pump centerline"></label>
-                <h4>Geometry &amp; safeguards</h4>
-                <label>Top suction nozzle <span>m datum</span><input name="nozzleTop" type="number" step="0.01" placeholder="ระดับบนของ nozzle"></label>
-                <label>Minimum submergence <span>m</span><input name="minSubmergence" type="number" min="0" step="0.01" value="0.5"></label>
-                <label>Dead stock level <span>m datum</span><input name="deadstockLevel" type="number" step="0.01" value="0"></label>
-                <label>Strapping factor <span>L/mm</span><input name="litersPerMm" type="number" min="0" step="0.01" placeholder="จาก calibration table"></label>
-                <label>Pump trip / rundown time <span>s</span><input name="shutdownTime" type="number" min="0" step="0.1" value="5"></label>
-                <label>Instrument + wave margin <span>mm</span><input name="instrumentMargin" type="number" min="0" step="1" value="100"></label>
-              </form>
-              <p class="form-note">ควรใช้ค่า density/vapor pressure ที่อุณหภูมิออกแบบ และ NPSHR ที่ operating point จริงของปั๊ม เมื่อไม่มี Strapping factor ระบบจะประมาณจาก Capacity ÷ Full height และติดป้าย Estimate</p>
+          <div class="hydraulic-main-grid">
+            <article class="panel tank-visual-panel">
+              <div class="visual-title"><div><p class="eyebrow">จุดที่ใช้วัด</p><h3>ดูตำแหน่งก่อนกรอกค่า</h3></div><span id="diagramDatumLabel">ก้นถัง = 0.000 m</span></div>
+              <div id="tankGraphic" class="tank-graphic" role="img" aria-label="ภาพแสดงระดับอ้างอิงของถังและปั๊ม"></div>
+              <div class="z-explainer"><span><b>ZL</b> ผิวน้ำมันต่ำสุด</span><span><b>Zpump</b> ศูนย์กลางใบพัดปั๊ม</span><strong>ΔZ = ZL − Zpump</strong></div>
+              <p id="tankGraphicNote" class="graphic-note"></p>
             </article>
 
-            <aside class="result-column">
-              <article class="result-hero" id="hydraulicResultHero">
-                <p>Proposed LSLL</p><strong id="resultLsll">กรอกข้อมูล</strong><span id="resultLsllUnit">เพื่อคำนวณ</span>
-                <div class="result-badge" id="resultController">รอข้อมูล Engineering</div>
-              </article>
-              <article class="panel result-list" id="hydraulicResults"></article>
-              <article class="panel assumption-card"><h3>Design gate</h3><ul><li>NPSHA ≥ NPSHR + margin</li><li>ระดับสุดท้าย ≥ nozzle top + submergence</li><li>เผื่อ rundown และ instrument/wave margin</li><li>ตรวจ operating point เมื่อเปลี่ยนจำนวนปั๊ม</li></ul></article>
-            </aside>
+            <article class="panel hydraulic-input-panel">
+              <form id="hydraulicForm">
+                <div class="input-step">
+                  <div class="step-number">1</div><div><h3>กำหนดจุดอ้างอิง</h3><p>ทุกระดับต้องวัดจาก Datum เดียวกัน</p></div>
+                </div>
+                <div class="compact-form-grid">
+                  <label class="wide">Datum ที่ใช้<select name="datumMode" id="datumMode"><option value="tankBottom">ก้นถัง = 0.000 m</option><option value="siteDatum">Site elevation datum</option></select></label>
+                  <label id="pumpElevationLabel">ศูนย์กลางใบพัดปั๊ม <span>m</span><input data-diagram="pump" name="pumpElevation" type="number" step="0.01" placeholder="สูง/ต่ำกว่า Datum"></label>
+                  <label id="nozzleTopLabel">ระดับบนสุดของปากท่อดูด <span>m</span><input data-diagram="suction" name="nozzleTop" type="number" step="0.01" placeholder="วัดจาก Datum"></label>
+                  <label>ระดับ Dead stock <span>m</span><input data-diagram="deadstock" name="deadstockLevel" type="number" step="0.01" value="0"></label>
+                  <label id="submergenceLabel">น้ำมันคลุมปากท่อขั้นต่ำ <span>m</span><input data-diagram="submergence" name="minSubmergence" type="number" min="0" step="0.01" value="0.5"></label>
+                  <label id="mechanicalLimitRow" class="wide">ระดับจำกัดทางกลที่สูงที่สุด <span>m</span><input data-diagram="mechanical" name="mechanicalLimit" type="number" step="0.01" placeholder="Roof landing / floating suction stop"></label>
+                </div>
+
+                <div class="input-step second">
+                  <div class="step-number">2</div><div><h3>กรอกข้อมูลปั๊ม</h3><p>ใช้ค่าที่ operating point จริง</p></div>
+                </div>
+                <div class="compact-form-grid">
+                  <label>Flow ปัจจุบัน <span>m³/h</span><input name="currentFlow" type="number" min="0" step="0.1" placeholder="เช่น 300"></label>
+                  <label>Flow ที่ต้องการลอง <span>m³/h</span><input name="proposedFlow" type="number" min="0" step="0.1" placeholder="เช่น 220"></label>
+                  <label>Suction loss ปัจจุบัน <span>m</span><input name="currentLoss" type="number" min="0" step="0.01" placeholder="hf รวม"></label>
+                  <label>NPSHR จาก Pump curve <span>m</span><input name="npshr" type="number" min="0" step="0.01" placeholder="ที่ Flow ใหม่"></label>
+                  <label>Density <span>kg/m³</span><input name="density" type="number" min="1" step="1" value="750"></label>
+                  <label>Vapor pressure <span>kPa abs</span><input name="vaporPressure" type="number" min="0" step="0.01" placeholder="ที่อุณหภูมิออกแบบ"></label>
+                </div>
+
+                <details class="advanced-fields">
+                  <summary>ค่าประกอบเพิ่มเติม</summary>
+                  <div class="compact-form-grid">
+                    <label id="surfacePressureLabel">Pressure ที่ผิวน้ำมัน <span>kPa abs</span><input name="surfacePressure" type="number" min="0" step="0.001" value="101.325"></label>
+                    <label>NPSH margin <span>m</span><input name="npshMargin" type="number" min="0" step="0.01" value="1"></label>
+                    <label>เวลาปั๊มหยุดสนิท <span>s</span><input name="shutdownTime" type="number" min="0" step="0.1" value="5"></label>
+                    <label>เผื่อคลื่น/เครื่องมือวัด <span>mm</span><input name="instrumentMargin" type="number" min="0" step="1" value="100"></label>
+                    <label id="strappingLabel">Strapping factor ใกล้ LSLL <span>L/mm</span><input name="litersPerMm" type="number" min="0" step="0.01" placeholder="จาก Tank table"></label>
+                    <label id="fullHeightLabel">ความสูงใช้งานของถัง <span>m</span><input name="fullHeight" type="number" min="0" step="0.01" placeholder="ใช้ประมาณเมื่อไม่มี L/mm"></label>
+                  </div>
+                </details>
+              </form>
+            </article>
+          </div>
+
+          <div class="hydraulic-result-grid">
+            <article class="result-hero" id="hydraulicResultHero">
+              <p>LSLL ที่เสนอ</p><strong id="resultLsll">กรอกข้อมูล</strong><span id="resultLsllUnit">เพื่อคำนวณ</span>
+              <div class="result-badge" id="resultController">รอข้อมูล</div>
+            </article>
+            <article class="panel result-list" id="hydraulicResults"></article>
+            <article class="panel constraint-panel"><p class="eyebrow">ทำไมได้ระดับนี้</p><div id="constraintResults" class="constraint-list"></div></article>
           </div>
         </section>
 
